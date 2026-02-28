@@ -101,23 +101,59 @@ class OpenLibrary:
         import importlib.util
         return importlib.util.find_spec(name) is not None
 
+    # def install_lib(self, url):
+    #     self.log(f"Attempting to install: {url}")
+    #     try:
+    #         # We use subprocess.run so we can catch the exit code
+    #         # We pass os.environ so GDAL/PATH variables are visible to Pip
+    #         subprocess.run(
+    #             [sys.executable, "-m", "pip", "install", "--force-reinstall", f"git+{url}"],
+    #             env=os.environ,
+    #             check=True
+    #         )
+    #         self.log("Installation successful.")
+    #         return True
+    #     except subprocess.CalledProcessError as e:
+    #         self.log(f"CRITICAL: Installation failed.")
+    #         # This will show you exactly why it failed in the terminal
+    #         return False
+
     def install_lib(self, url):
         self.log(f"Attempting to install: {url}")
+        
+        # Deal with special case of GDAL Python libary as this needs to match system's version exactly
         try:
-            # We use subprocess.run so we can catch the exit code
-            # We pass os.environ so GDAL/PATH variables are visible to Pip
+            gdal_ver = subprocess.check_output(["gdal-config", "--version"]).decode().strip()
+        except Exception:
+            self.log("Warning: gdal-config not found. Proceeding without constraint.")
+            gdal_ver = None
+
+        try:
+            # 2. Use a temporary file for the constraint
+            with tempfile.NamedTemporaryFile(mode='w', delete=False) as f:
+                if gdal_ver:
+                    f.write(f"gdal=={gdal_ver}\n")
+                constraint_path = f.name
+
+            # 3. Add the constraint to a copy of the current environment
+            env = os.environ.copy()
+            env["PIP_CONSTRAINT"] = constraint_path
+
+            # 4. Run the installation
             subprocess.run(
                 [sys.executable, "-m", "pip", "install", "--force-reinstall", f"git+{url}"],
-                env=os.environ,
+                env=env,
                 check=True
             )
+            
+            os.unlink(constraint_path) # Clean up
             self.log("Installation successful.")
             return True
+
         except subprocess.CalledProcessError as e:
             self.log(f"CRITICAL: Installation failed.")
-            # This will show you exactly why it failed in the terminal
             return False
-        
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: openlibrary [url_to_yml | path_to_yml]")
