@@ -18,7 +18,7 @@ Possible uses with existing external libraries:
 ## Installation
 
 ```
-pip install git+https://github.com/SH801/openlibrary.git
+pip install git+https://github.com/opensiteenergy/openlibrary.git
 ```
 
 To use the library, enter:
@@ -50,7 +50,7 @@ For example:
 
 ```
 codebase:
-  https://github.com/SH801/opendem.git 
+  https://github.com/opensiteenergy/opendem.git 
 
 ...
 
