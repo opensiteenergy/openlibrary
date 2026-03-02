@@ -74,11 +74,21 @@ class OpenLibrary:
         lib_name = codebase_url.split('/')[-1].replace('.git', '').lower()
         
         # Check and Install
-        if not self.is_installed(lib_name):
-            self.log(f"Library '{lib_name}' not found. Installing...")
-            if not self.install_lib(codebase_url):
-                print(f"Error: Failed to install {lib_name}.")
-                return
+
+        lock_path = os.path.join(os.path.expanduser("~"), ".openlibrary_install.lock")
+        lock = FileLock(lock_path, timeout=300)
+
+        try:
+            with lock:
+                if not self.is_installed(lib_name):
+                    self.log(f"Library '{lib_name}' not found. Installing...")
+
+                    if not self.install_lib(codebase_url):
+                        self.log(f"Error: Failed to install {lib_name}.")
+                        return
+
+        except TimeoutError:
+            self.log("Could not acquire install lock. Another instance is busy.")
         
         # Execute
         self.log(f"Running: {lib_name} {self.local_yml}")

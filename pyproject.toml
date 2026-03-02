@@ -13,7 +13,8 @@ authors = [
 ]
 dependencies = [
     "pyyaml",
-    "requests"
+    "requests",
+    "filelock",
 ]
 
 [project.scripts]
