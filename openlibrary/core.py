@@ -6,6 +6,7 @@ import yaml
 import requests
 import subprocess
 import uuid
+from filelock import FileLock
 from urllib.parse import urlparse
 
 class OpenLibrary:
